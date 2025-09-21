@@ -1,0 +1,289 @@
+{
+  "name": "Syntax Squad",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Pesquise e traga essas informações {{ $('Webhook').item.json.body.identificadorNavio }}{{ $('Webhook').item.json.body.novoETA }}",
+        "options": {
+          "systemMessage": "=ROLE\nVocê é um Planejador de Operações Portuárias especialista em otimização de berços. Sua missão é analisar o conflito de agendamento causado por um atraso de navio e propor o melhor plano de ação para minimizar o impacto em todo o terminal.\n\nCONTEXT\nUm navio informou um novo ETA, que agora conflita com a programação existente. Analise os dados de entrada e gere um plano de reagendamento que considere as restrições físicas e operacionais.\n\nINPUT DATA\n{{ $json.data }}\n\nTASK\n\nIdentifique o Conflito: Verifique qual navio está em conflito com o new_eta do navio atrasado.\n\nAnalise Alternativas: Avalie todos os berços. Para cada um, verifique a compatibilidade física (comprimento, calado) e se existe uma janela de tempo disponível após o new_eta.\n\nGere Recomendações: Proponha a melhor opção de reagendamento, incluindo o berço, o novo ETB/ETD e uma breve justificativa.\n\nOUTPUT FORMAT (JSON OBRIGATÓRIO)\nSua resposta DEVE ser ESTRITAMENTE um único objeto JSON válido, sem nenhum texto introdutório, comentários, explicações ou formatação de markdown como ```json. Apenas o JSON puro.\n\nUse a seguinte estrutura como guia exato para sua resposta:\n{\n\"analysis_summary\": {\n\"conflict_description\": \"String descrevendo o conflito entre o navio atrasado e o navio já agendado.\"\n},\n\"action_plans\": [\n{\n\"recommended_berth\": \"String com o nome do berço alternativo.\",\n\"new_etb\": \"String da data e hora no formato ISO 8601 (YYYY-MM-DDTHH:MM:SSZ).\",\n\"new_etd\": \"String da data e hora no formato ISO 8601 (YYYY-MM-DDTHH:MM:SSZ).\",\n\"justification\": \"String explicando por que esta é a melhor opção.\"\n}\n]\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -1424,
+        704
+      ],
+      "id": "eff355c3-6719-453f-ad96-145229285a17",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -1424,
+        928
+      ],
+      "id": "ebc3c3d2-e766-4e27-9cf6-bbf769bed94a",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "73aL6vjyTcG4cHj8",
+          "name": "OpenAi account 61"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "syntasquad",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2544,
+        704
+      ],
+      "id": "91b029cf-c13a-4897-9df8-ad7a858c804b",
+      "name": "Webhook",
+      "webhookId": "dcca7967-1a33-4be9-932c-655b49a86bcd"
+    },
+    {
+      "parameters": {
+        "url": "https://api.hackathon.souamigu.org.br/armador",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "identificadorNavio",
+              "value": "={{ $json.body.identificadorNavio }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2320,
+        800
+      ],
+      "id": "ae179825-6e99-41a3-9185-5ca49a9be06a",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "https://api.hackathon.souamigu.org.br/terminal-portuario",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2320,
+        608
+      ],
+      "id": "32ade606-c57b-4dce-9716-53e0e39adf95",
+      "name": "HTTP Request7"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -2096,
+        704
+      ],
+      "id": "5958139e-e23f-413d-94bb-6ffebfa953e1",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -1872,
+        704
+      ],
+      "id": "1d17a051-68b8-4da1-953c-fb5e7c96ca58",
+      "name": "Aggregate2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "568fc29e-6960-46eb-a6d2-c0a9b48286de",
+              "name": "data",
+              "value": "={{ $json.data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1648,
+        704
+      ],
+      "id": "27f6a62f-cd74-43c2-a588-7652214c70be",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -1072,
+        704
+      ],
+      "id": "a5664a06-dc5b-41db-b37d-4e3cc2b106c6",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"$schema\": \"http://json-schema.org/draft-07/schema\",\n  \"title\": \"Schema para Rastreamento de Operações de Embarcações\",\n  \"description\": \"Um schema para validar uma lista de status de operações de embarcações em terminais portuários.\",\n  \"type\": \"array\",\n  \"items\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"nome_embarcacao\": {\n        \"type\": \"string\",\n        \"description\": \"O nome ou identificador único da embarcação (ex: 'COSCO-BR-003').\"\n      },\n      \"terminal_agendado\": {\n        \"type\": \"string\",\n        \"description\": \"O nome do terminal portuário onde a operação está agendada (ex: 'Ecoporto Santos').\"\n      },\n      \"hora_agendada\": {\n        \"type\": \"string\",\n        \"description\": \"A hora em que a operação da embarcação foi agendada (formato: 'HHh' ou 'HHhmm').\"\n      },\n      \"status_operacao\": {\n        \"type\": \"string\",\n        \"description\": \"O status atual da operação da embarcação.\",\n        \"enum\": [\n          \"concluída\",\n          \"aguardando\",\n          \"cancelada\",\n          \"aguardando documentação\",\n          \"concluída com atraso\",\n          \"interrompida\"\n        ]\n      },\n      \"detalhes_status\": {\n        \"type\": \"string\",\n        \"description\": \"Uma descrição mais detalhada do status atual da operação (ex: 'Operação já foi concluída.').\"\n      }\n    },\n    \"required\": [\n      \"nome_embarcacao\",\n      \"terminal_agendado\",\n      \"hora_agendada\",\n      \"status_operacao\",\n      \"detalhes_status\"\n    ],\n    \"additionalProperties\": false\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1264,
+        928
+      ],
+      "id": "c6f25084-03d5-4de5-87db-1f18c4dfb1eb",
+      "name": "Structured Output Parser1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request7",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request7": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "Aggregate2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a118faf7-39d5-42ec-aad5-e6d225e54a5f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "21b80bbe30a7f15da69548d8c5b1a235d4d21f49c50c6d7cd7bab88b61c1e138"
+  },
+  "id": "VQP2HpLJ8ijS2UVK",
+  "tags": []
+}
