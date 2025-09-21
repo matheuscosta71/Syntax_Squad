@@ -88,5 +88,5 @@ Formato da Resposta Esperada (Response Body)
 Este projeto está licenciado sob a Licença MIT. Veja o arquivo LICENSE para mais detalhes.
 
 <p align="center">
-Feito com ❤ por <b>SyntaSquad</b>
+Feito com ❤ por <b>Syntax Squad</b>
 </p>
